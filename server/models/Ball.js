@@ -1,5 +1,4 @@
 const mongoose = require("mongoose");
-
 const ballSchema = new mongoose.Schema(
     {
         matchId: {

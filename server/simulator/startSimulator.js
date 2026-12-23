@@ -1,4 +1,5 @@
 const simulateBall = require("./ballSimulator");
+const Match = require("../models/Match");
 // Store running simulator intervals
 const simulators = new Map();
 const activeRuns = new Set();
@@ -10,16 +11,13 @@ const startSimulator = (matchId) => {
     console.log(`Simulator started for match: ${matchId}`);
 
     const intervalId = setInterval(async () => {
-    try {
         if (activeRuns.has(matchId)) {
             return;
         }
 
         activeRuns.add(matchId);
-
+    try {
         await simulateBall(matchId);
-
-        const Match = require("../models/Match");
         const match = await Match.findById(matchId);
 
         if (!match || match.status === "completed") {
