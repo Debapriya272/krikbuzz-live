@@ -1,9 +1,9 @@
 require("dotenv").config();
 
-const connectDB = require("./config/db");
-const Match = require("./models/Match");
-const Ball = require("./models/Ball");
-const simulateBall = require("./simulator/ballSimulator");
+const connectDB = require("../config/db");
+const Match = require("../models/Match");
+const Ball = require("../models/Ball");
+const simulateBall = require("../simulator/ballSimulator");
 
 const runChaseTest = async () => {
     try {
@@ -54,13 +54,12 @@ const runChaseTest = async () => {
             });
         }
 
-        // Second innings: Australia scores 181 and loses 3 wickets
+        // Second innings: Australia scores 100 and loses 10 wickets
         const secondInningsRuns = [
-            0, 0, 0,                  // 3 wickets
-            ...Array(30).fill(4),     // 120 runs
-            ...Array(30).fill(2),     // 60 runs
-            1,                        // 1 run
-            ...Array(56).fill(0)      // Dot balls
+            ...Array(10).fill(0),    // 10 wickets
+            ...Array(20).fill(4),    // 80 runs
+            ...Array(20).fill(1),    // 20 runs
+            ...Array(70).fill(0)     // Dot balls
         ];
         secondInningsRuns.forEach((runs, i) => {
             testBalls.push({
@@ -74,8 +73,8 @@ const runChaseTest = async () => {
                 bowler: "Test Bowler",
                 runs,
                 extras: 0,
-                wicket: false,
-                wicketType: null,
+                wicket: i < 10,
+                wicketType: i < 10 ? "bowled" : null,
                 deliveryType: "legal",
                 sequenceNumber: testBalls.length + 1
             });
@@ -85,7 +84,7 @@ const runChaseTest = async () => {
 
         console.log("Chase test match created.");
         console.log("India: 180 runs");
-        console.log("Australia: 181 runs, 0 wickets lost");
+        console.log("Australia: 100 runs, 10 wickets lost");
 
         await simulateBall(match._id.toString());
 
@@ -97,11 +96,11 @@ const runChaseTest = async () => {
 
         if (
             updatedMatch.status === "completed" &&
-            updatedMatch.result === "Australia won by 10 wickets"
+            updatedMatch.result === "India won by 80 runs"
         ) {
-            console.log("\nn10-WICKET CHASE TEST PASSED!");
+            console.log("\nALL-OUT TEST PASSED");
         } else {
-            console.log("\nn10-WICKET CHASE TEST FAILED!");
+            console.log("\nALL-OUT TEST FAILED!");
         }
 
     } catch (error) {

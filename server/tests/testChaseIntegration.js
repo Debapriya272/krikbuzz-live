@@ -1,9 +1,9 @@
 require("dotenv").config();
 
-const connectDB = require("./config/db");
-const Match = require("./models/Match");
-const Ball = require("./models/Ball");
-const simulateBall = require("./simulator/ballSimulator");
+const connectDB = require("../config/db");
+const Match = require("../models/Match");
+const Ball = require("../models/Ball");
+const simulateBall = require("../simulator/ballSimulator");
 
 const runChaseTest = async () => {
     try {
