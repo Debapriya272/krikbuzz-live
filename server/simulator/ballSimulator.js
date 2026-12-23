@@ -1,4 +1,5 @@
 const Ball = require("../models/Ball");
+const ballEvents = require("../events/ballEvents");
 const Match = require("../models/Match");
 const calculateScore = require("../utils/scoreCalculator");
 // Generate a random ball outcome
@@ -134,6 +135,7 @@ const simulateBall = async (matchId) => {
             wicketType: outcome.wicketType,
             deliveryType: outcome.deliveryType
     });
+        ballEvents.emit("ballCreated", newBall);
         console.log("New ball simulated:", newBall);
     } catch (error) {
         console.error("Ball simulation error:", error.message);

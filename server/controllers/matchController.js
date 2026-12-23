@@ -56,7 +56,7 @@ const startMatch = async (req, res) => {
                 message: "Match not found"
             });
         }
-
+        startSimulator(match._id.toString());
         return res.status(200).json({
             message: "Match started successfully",
             match
