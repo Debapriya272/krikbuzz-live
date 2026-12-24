@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef} from "react";
 function App() {
-const MATCH_ID = "6b2cfeb65ab05c75227e9808";
+const MATCH_ID = "6b2d18d1c45dc73c7a682a12";
 const [score, setScore] = useState({
   runs: 0,
   wickets: 0,
@@ -26,7 +26,7 @@ const lastSequenceNumber = useRef(0);
 
   const connectWebSocket = () => {
     ws = new WebSocket("ws://localhost:5000/ws");
-
+    
     ws.onopen = () => {
       console.log("Connected to Krikbuzz Live WebSocket!");
 

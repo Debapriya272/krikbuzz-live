@@ -1,4 +1,5 @@
 require("dotenv").config();
+const mongoose = require("mongoose");
 const http = require("http");
 const authRoutes = require("./routes/authRoutes");
 const matchRoutes = require("./routes/matchRoutes");
@@ -7,6 +8,7 @@ const cors = require("cors");
 const connectDB = require("./config/db");
 const { Server } = require("ws");
 const Ball = require("./models/Ball");
+const Match = require("./models/Match");
 const ballEvents = require("./events/ballEvents");
 
 const app = express();
@@ -61,10 +63,32 @@ const startServer = async () => {
             ws.send("Welcome to Krikbuzz Live!");
 
             ws.on("message", async (message) => {
-                const data = JSON.parse(message.toString());
+                let data;
+                try {
+                    data = JSON.parse(message.toString());
+                } catch (error) {
+                    console.log("Invalid WebSocket JSON received");
+                    return;
+                }
+                if (data.type !== "RECONNECT") {
+                    console.log("Unsupported WebSocket message type:", data.type);
+                    return;
+                }
 
                 if (data.type === "RECONNECT") {
-                   const missedBalls = await Ball.find({
+                    if (!mongoose.Types.ObjectId.isValid(data.matchId)) {
+                        console.log("Invalid match ID received");
+                        return;
+                    }
+                    // ADD NEW VALIDATION
+                    if (
+                        !Number.isInteger(data.lastSequenceNumber) ||
+                        data.lastSequenceNumber < 0
+                    ) {
+                        console.log("Invalid sequence number received");
+                        return;
+                    }
+                    const missedBalls = await Ball.find({
                        matchId: data.matchId,
                        sequenceNumber: { $gt: data.lastSequenceNumber }
                     }).sort({ sequenceNumber: 1 });
@@ -77,6 +101,16 @@ const startServer = async () => {
                     });
 
                     console.log("Missed balls sent:", missedBalls.length);
+                    const match = await Match.findById(data.matchId);
+                    if (match && match.status === "completed") {
+                       ws.send(JSON.stringify({
+                           type: "MATCH_COMPLETE",
+                           data: {
+                               matchId: match._id,
+                               result: match.result
+                            }
+                        }));
+                    }
                 }
             });
         });
