@@ -49,6 +49,12 @@ const startServer = async () => {
                 data: ball
             });
         });
+        ballEvents.on("matchCompleted", (data) => {
+          broadcastMessage({
+            type: "MATCH_COMPLETE",
+            data
+          });
+        });
         wss.on("connection", (ws) => {
             console.log("New WebSocket client connected");
 

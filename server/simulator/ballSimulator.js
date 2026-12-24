@@ -63,7 +63,11 @@ const simulateBall = async (matchId) => {
                     status: "completed",
                     result
                 });
-
+                // Notify connected clients
+                ballEvents.emit("matchCompleted", {
+                    matchId,
+                    result
+                });
                 console.log(result);
                 return;
             }
@@ -98,6 +102,11 @@ const simulateBall = async (matchId) => {
 
                 await Match.findByIdAndUpdate(matchId, {
                     status: "completed",
+                    result
+                });
+                // Notify connected clients
+                ballEvents.emit("matchCompleted", {
+                    matchId,
                     result
                 });
 
