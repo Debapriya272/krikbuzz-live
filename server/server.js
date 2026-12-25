@@ -3,6 +3,9 @@ const mongoose = require("mongoose");
 const http = require("http");
 const authRoutes = require("./routes/authRoutes");
 const matchRoutes = require("./routes/matchRoutes");
+const predictionRoutes = require("./routes/predictionRoutes");
+const leaderboardRoutes = require("./routes/leaderboardRoutes");
+const { evaluatePredictions } = require("./controllers/predictionController");
 const express = require("express");
 const cors = require("cors");
 const connectDB = require("./config/db");
@@ -19,6 +22,8 @@ app.use(express.json());
 // Authentication routes
 app.use("/api/auth", authRoutes);
 app.use("/api/matches", matchRoutes);
+app.use("/api/predictions", predictionRoutes);
+app.use("/api/leaderboard", leaderboardRoutes);
 
 // Health check API
 app.get("/api/health", (req, res) => {
@@ -51,7 +56,15 @@ const startServer = async () => {
                 data: ball
             });
         });
-        ballEvents.on("matchCompleted", (data) => {
+        ballEvents.on("matchCompleted", async (data) => {
+            try {
+                await evaluatePredictions(data.matchId);
+
+                console.log("Predictions evaluated for match:", data.matchId);
+
+            } catch (error) {
+                console.error("Prediction evaluation error:", error.message);
+            }
           broadcastMessage({
             type: "MATCH_COMPLETE",
             data

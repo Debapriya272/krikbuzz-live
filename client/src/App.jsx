@@ -1,6 +1,16 @@
 import { useEffect, useState, useRef} from "react";
+import Prediction from "./components/Prediction";
+import Leaderboard from "./components/Leaderboard";
+import Login from "./components/Login";
+import Signup from "./components/Signup";
+import MyPredictions from "./components/MyPredictions";
 function App() {
-const MATCH_ID = "6b2d18d1c45dc73c7a682a12";
+const MATCH_ID = "6b2d6f8a3cc55e784712f95d";
+const [isLoggedIn, setIsLoggedIn] = useState(
+    Boolean(localStorage.getItem("token"))
+);
+
+const [showSignup, setShowSignup] = useState(false);
 const [score, setScore] = useState({
   runs: 0,
   wickets: 0,
@@ -139,6 +149,27 @@ const lastSequenceNumber = useRef(0);
 
   return (
     <div>
+      {!isLoggedIn && (
+          <div>
+              {showSignup ? (
+                  <>
+                      <Signup onSignupSuccess={() => setShowSignup(false)} />
+                      <button onClick={() => setShowSignup(false)}>
+                          Already have an account? Login
+                      </button>
+                  </>
+              ) : (
+                  <>
+                      <Login onLoginSuccess={() => setIsLoggedIn(true)} />
+                      <button onClick={() => setShowSignup(true)}>
+                          Don't have an account? Signup
+                      </button>
+                  </>
+              )}
+        </div>
+      )}
+      {isLoggedIn && (
+      <>
       <h1>Krikbuzz Live</h1>
       <p>Welcome to your live cricket match centre!</p>
 
@@ -164,6 +195,15 @@ const lastSequenceNumber = useRef(0);
           <h2>Match Completed</h2>
           <h3>{matchResult}</h3>
         </div>
+      )}
+        <Prediction
+            matchId={MATCH_ID}
+            team1="India"
+            team2="Australia"
+        />
+        <MyPredictions />
+        <Leaderboard />
+        </>
       )}
       </div>
     );
