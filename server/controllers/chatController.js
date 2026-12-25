@@ -1,0 +1,70 @@
+const ChatMessage = require("../models/ChatMessage");
+const User = require("../models/User");
+const ballEvents = require("../events/ballEvents");
+// Save a new chat message
+const sendMessage = async (req, res) => {
+    try {
+        const { message } = req.body;
+
+        if (!message || !message.trim()) {
+            return res.status(400).json({
+                message: "Message cannot be empty"
+            });
+        }
+        const user = await User.findById(req.user.userId);
+
+        if (!user) {
+            return res.status(404).json({
+                message: "User not found"
+            });
+        }
+        const newMessage = await ChatMessage.create({
+            userId: req.user.userId,
+            username: user.name,
+            message: message.trim()
+        });
+        ballEvents.emit("chatMessage", newMessage);
+
+        return res.status(201).json({
+            message: "Chat message sent successfully",
+            data: newMessage
+        });
+
+    } catch (error) {
+          if (error.name === "ValidationError") {
+              return res.status(400).json({
+                  message: "Invalid chat message",
+                  error: error.message
+              });
+           }
+        return res.status(500).json({
+            message: "Server error",
+            error: error.message
+        });
+    }
+};
+
+// Get chat history
+const getMessages = async (req, res) => {
+    try {
+        const messages = await ChatMessage.find()
+            .sort({ createdAt: 1 })
+            .limit(100);
+
+        return res.status(200).json({
+            count: messages.length,
+            messages
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            message: "Server error",
+            error: error.message
+        });
+    }
+};
+
+module.exports = {
+    sendMessage,
+    getMessages
+};

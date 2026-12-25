@@ -4,6 +4,7 @@ import Leaderboard from "./components/Leaderboard";
 import Login from "./components/Login";
 import Signup from "./components/Signup";
 import MyPredictions from "./components/MyPredictions";
+import Chat from "./components/Chat";
 function App() {
 const MATCH_ID = "6b2d6f8a3cc55e784712f95d";
 const [isLoggedIn, setIsLoggedIn] = useState(
@@ -50,6 +51,8 @@ const lastSequenceNumber = useRef(0);
     ws.onmessage = (event) => {
       try {
         const message = JSON.parse(event.data);
+
+        console.log("WebSocket message received:", message);
 
         if (message.type === "MATCH_COMPLETE") {
           if (String(message.data.matchId) === MATCH_ID) {
@@ -203,6 +206,7 @@ const lastSequenceNumber = useRef(0);
         />
         <MyPredictions />
         <Leaderboard />
+        <Chat />
         </>
       )}
       </div>

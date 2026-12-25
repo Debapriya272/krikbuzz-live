@@ -24,6 +24,8 @@ app.use("/api/auth", authRoutes);
 app.use("/api/matches", matchRoutes);
 app.use("/api/predictions", predictionRoutes);
 app.use("/api/leaderboard", leaderboardRoutes);
+const chatRoutes = require("./routes/chatRoutes");
+app.use("/api/chat", chatRoutes);
 
 // Health check API
 app.get("/api/health", (req, res) => {
@@ -54,6 +56,13 @@ const startServer = async () => {
             broadcastMessage({
                 type: "BALL_UPDATE",
                 data: ball
+            });
+        });
+        // Broadcast new chat messages
+        ballEvents.on("chatMessage", (message) => {
+            broadcastMessage({
+                type: "CHAT_MESSAGE",
+                data: message
             });
         });
         ballEvents.on("matchCompleted", async (data) => {
