@@ -1,4 +1,5 @@
 require("dotenv").config();
+const aiRoutes = require("./routes/aiRoutes");
 const mongoose = require("mongoose");
 const http = require("http");
 const authRoutes = require("./routes/authRoutes");
@@ -13,6 +14,7 @@ const { Server } = require("ws");
 const Ball = require("./models/Ball");
 const Match = require("./models/Match");
 const ballEvents = require("./events/ballEvents");
+const askMatchRoutes = require("./routes/askMatchRoutes");
 
 const app = express();
 
@@ -20,7 +22,9 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 // Authentication routes
+app.use("/api/ai", aiRoutes);
 app.use("/api/auth", authRoutes);
+app.use("/api/ask-match", askMatchRoutes);
 app.use("/api/matches", matchRoutes);
 app.use("/api/predictions", predictionRoutes);
 app.use("/api/leaderboard", leaderboardRoutes);

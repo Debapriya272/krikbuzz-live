@@ -1,17 +1,20 @@
 import { useEffect, useState, useRef} from "react";
+import AICommentary from "./components/AICommentary";
 import Prediction from "./components/Prediction";
 import Leaderboard from "./components/Leaderboard";
 import Login from "./components/Login";
 import Signup from "./components/Signup";
 import MyPredictions from "./components/MyPredictions";
 import Chat from "./components/Chat";
+import AskMatch from "./components/AskMatch";
 function App() {
-const MATCH_ID = "6b2d6f8a3cc55e784712f95d";
+const MATCH_ID = "6b2e7178870975632db41779";
 const [isLoggedIn, setIsLoggedIn] = useState(
     Boolean(localStorage.getItem("token"))
 );
 
 const [showSignup, setShowSignup] = useState(false);
+const [latestBall, setLatestBall] = useState(null);
 const [score, setScore] = useState({
   runs: 0,
   wickets: 0,
@@ -66,7 +69,9 @@ const lastSequenceNumber = useRef(0);
           message.type === "BALL_REPLAY"
         ) {
           const ball = message.data;
-
+          if (message.type === "BALL_UPDATE") {
+              setLatestBall(ball);
+          }
           if (String(ball.matchId) !== MATCH_ID) {
             return;
           }
@@ -207,6 +212,8 @@ const lastSequenceNumber = useRef(0);
         <MyPredictions />
         <Leaderboard />
         <Chat />
+        <AICommentary latestBall={latestBall} />
+        <AskMatch matchId={MATCH_ID} />
         </>
       )}
       </div>

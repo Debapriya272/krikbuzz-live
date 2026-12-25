@@ -1,6 +1,7 @@
 const ChatMessage = require("../models/ChatMessage");
 const User = require("../models/User");
 const ballEvents = require("../events/ballEvents");
+const { moderateChatMessage } = require("../services/geminiService");
 // Save a new chat message
 const sendMessage = async (req, res) => {
     try {
@@ -9,6 +10,14 @@ const sendMessage = async (req, res) => {
         if (!message || !message.trim()) {
             return res.status(400).json({
                 message: "Message cannot be empty"
+            });
+        }
+        // Check message using AI moderation
+        const moderationResult = await moderateChatMessage(message);
+
+        if (moderationResult !== "ALLOW") {
+            return res.status(400).json({
+                message: "Your message was blocked by AI moderation because it violates chat guidelines."
             });
         }
         const user = await User.findById(req.user.userId);
