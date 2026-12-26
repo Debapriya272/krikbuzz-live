@@ -2,6 +2,47 @@ const Ball = require("../models/Ball");
 const ballEvents = require("../events/ballEvents");
 const Match = require("../models/Match");
 const calculateScore = require("../utils/scoreCalculator");
+const teamPlayers = {
+    IND: [
+        "Rohit Sharma",
+        "Virat Kohli",
+        "Shubman Gill",
+        "KL Rahul",
+        "Hardik Pandya",
+        "Ravindra Jadeja",
+        "Rishabh Pant",
+        "Jasprit Bumrah",
+        "Mohammed Siraj",
+        "Kuldeep Yadav",
+        "Axar Patel"
+    ],
+
+    AUS: [
+        "Travis Head",
+        "David Warner",
+        "Steve Smith",
+        "Marnus Labuschagne",
+        "Glenn Maxwell",
+        "Mitchell Marsh",
+        "Alex Carey",
+        "Pat Cummins",
+        "Mitchell Starc",
+        "Josh Hazlewood",
+        "Adam Zampa"
+    ]
+};
+const openingBowlers = {
+    IND: "Jasprit Bumrah",
+    AUS: "Mitchell Starc"
+};
+
+const rotateStrike = (striker, nonStriker) => {
+    return {
+        striker: nonStriker,
+        nonStriker: striker
+    };
+};
+
 // Generate a random ball outcome
 const generateBall = () => {
     const outcomes = [
@@ -78,10 +119,18 @@ const simulateBall = async (matchId) => {
 
             if (match.currentInnings === 1) {
                 await Match.findByIdAndUpdate(matchId, {
-                    currentInnings: 2
+                    currentInnings: 2,
+                    battingState: {
+                        striker: null,
+                        nonStriker: null,
+                        nextBatsmanIndex: 2,
+                        currentBowler: openingBowlers[match.team1.shortName],
+                        currentBowlerIndex: 0
+                    }
                 });
 
                 console.log("Starting second innings.");
+            
             } else {
                 const firstInningsBalls = await Ball.find({
                     matchId,
@@ -124,6 +173,33 @@ const simulateBall = async (matchId) => {
         
         const overNumber = Math.floor(legalBalls / 6) + 1;
         const ballNumber = (legalBalls % 6) + 1;
+        const battingPlayers = teamPlayers[
+            match.currentInnings === 1
+                ? match.team1.shortName
+                : match.team2.shortName
+        ];
+        const bowlingPlayers = teamPlayers[
+            match.currentInnings === 1
+                ? match.team2.shortName
+                : match.team1.shortName
+        ];
+
+        if (!match.battingState || !match.battingState.striker) {
+            match.battingState = {
+                striker: battingPlayers[0],
+                nonStriker: battingPlayers[1],
+                nextBatsmanIndex: 2,
+                currentBowler:
+                    openingBowlers[
+                        match.currentInnings === 1
+                            ? match.team2.shortName
+                            : match.team1.shortName
+                    ],
+                currentBowlerIndex: 0
+            };
+            await match.save();
+        }
+        
         const newBall = await Ball.create({
             matchId,
             innings: match.currentInnings,
@@ -136,14 +212,63 @@ const simulateBall = async (matchId) => {
             bowlingTeam: match.currentInnings === 1
                 ? match.team2.shortName
                 : match.team1.shortName,
-            batsman: "Player 1",
-            bowler: "Player 2",
+            batsman: match.battingState.striker,
+            bowler: match.battingState.currentBowler,
             runs: outcome.runs,
             extras: outcome.extras,
             wicket: outcome.wicket,
             wicketType: outcome.wicketType,
             deliveryType: outcome.deliveryType
     });
+    // Calculate total delivery runs
+const totalDeliveryRuns = outcome.runs + outcome.extras;
+
+// Handle wicket first
+if (outcome.wicket) {
+    const nextBatsman =
+        battingPlayers[match.battingState.nextBatsmanIndex];
+
+    if (nextBatsman) {
+        match.battingState.striker = nextBatsman;
+        match.battingState.nextBatsmanIndex++;
+    }
+} else {
+    // Rotate strike after odd total runs
+    if (totalDeliveryRuns % 2 === 1) {
+        const rotated = rotateStrike(
+            match.battingState.striker,
+            match.battingState.nonStriker
+        );
+
+        match.battingState.striker = rotated.striker;
+        match.battingState.nonStriker = rotated.nonStriker;
+    }
+}
+
+// Handle completed over
+if (
+    outcome.deliveryType === "legal" &&
+    (legalBalls + 1) % 6 === 0
+) {
+    // Rotate strike at the end of the over
+    const rotated = rotateStrike(
+        match.battingState.striker,
+        match.battingState.nonStriker
+    );
+
+    match.battingState.striker = rotated.striker;
+    match.battingState.nonStriker = rotated.nonStriker;
+
+    // Select the next bowler
+    match.battingState.currentBowlerIndex =
+        (match.battingState.currentBowlerIndex + 1) %
+        bowlingPlayers.length;
+
+    match.battingState.currentBowler =
+        bowlingPlayers[match.battingState.currentBowlerIndex];
+}
+// Save updated batting state
+await match.save();
         ballEvents.emit("ballCreated", newBall);
         console.log("New ball simulated:", newBall);
     } catch (error) {

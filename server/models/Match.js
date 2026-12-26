@@ -48,6 +48,28 @@ const matchSchema = new mongoose.Schema(
             type: String,
             default: null,
             trim: true
+        },
+        battingState: {
+            striker: {
+                type: String,
+                default: null
+            },
+            nonStriker: {
+                type: String,
+                default: null
+            },
+            nextBatsmanIndex: {
+                type: Number,
+                default: 2
+            },
+            currentBowler: {
+                type: String,
+                default: null
+            },
+            currentBowlerIndex: {
+                type: Number,
+                default: 0
+            }
         }
     },
     {
