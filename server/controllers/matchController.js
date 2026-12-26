@@ -1,3 +1,4 @@
+const mongoose = require("mongoose");
 const Match = require("../models/Match");
 const {
     startSimulator,
@@ -19,7 +20,13 @@ const createMatch = async (req, res) => {
                 message: "All match fields are required"
             });
         }
+        const parsedDate = new Date(startTime);
 
+        if (isNaN(parsedDate.getTime())) {
+            return res.status(400).json({
+                message: "Invalid match start date"
+            });
+        }
         // Create match in MongoDB
         const newMatch = await Match.create({
             team1,
@@ -45,6 +52,11 @@ const createMatch = async (req, res) => {
 // Start a cricket match
 const startMatch = async (req, res) => {
     try {
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+            return res.status(400).json({
+                message: "Invalid match ID"
+            });
+        }
         const match = await Match.findByIdAndUpdate(
             req.params.id,
             { status: "live" },

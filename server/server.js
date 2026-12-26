@@ -14,6 +14,7 @@ const { Server } = require("ws");
 const Ball = require("./models/Ball");
 const Match = require("./models/Match");
 const ballEvents = require("./events/ballEvents");
+const { startSimulator } = require("./simulator/startSimulator");
 const askMatchRoutes = require("./routes/askMatchRoutes");
 
 const app = express();
@@ -42,6 +43,14 @@ app.get("/api/health", (req, res) => {
 const startServer = async () => {
     try {
         await connectDB();
+        // Resume simulators for matches that were live before server restart
+        const liveMatches = await Match.find({ status: "live" });
+
+        liveMatches.forEach((match) => {
+            startSimulator(match._id.toString());
+        });
+
+        console.log(`Resumed ${liveMatches.length} live match simulator(s).`);
         const PORT = process.env.PORT || 5000;
         
         const server = http.createServer(app);

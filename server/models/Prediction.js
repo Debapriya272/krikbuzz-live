@@ -22,7 +22,8 @@ const predictionSchema = new mongoose.Schema({
         type: Boolean,
         default: false
     }
-});
+},
+    { timestamps: true});
 predictionSchema.index(
     { userId: 1, matchId: 1 },
     { unique: true }

@@ -43,6 +43,14 @@ const createPrediction = async (req, res) => {
             prediction
         });
     } catch (error) {
+        console.error("Prediction creation error:", error.message);
+
+        if (error.code === 11000) {
+            return res.status(400).json({
+                message: "You have already predicted this match"
+            });
+        }
+
         res.status(500).json({
             message: "Server error",
             error: error.message

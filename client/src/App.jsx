@@ -25,7 +25,6 @@ const [currentInnings, setCurrentInnings] = useState(1);
 const [firstInningsScore, setFirstInningsScore] = useState(null);
 const [matchResult, setMatchResult] = useState(null);
 const currentInningsRef = useRef(1);
-
 const scoreRef = useRef({
   runs: 0,
   wickets: 0,
@@ -40,42 +39,36 @@ const lastSequenceNumber = useRef(0);
 
   const connectWebSocket = () => {
     ws = new WebSocket("ws://localhost:5000/ws");
-    
     ws.onopen = () => {
       console.log("Connected to Krikbuzz Live WebSocket!");
-
       ws.send(JSON.stringify({
         type: "RECONNECT",
         matchId: MATCH_ID,
         lastSequenceNumber: lastSequenceNumber.current
       }));
     };
-
     ws.onmessage = (event) => {
       try {
         const message = JSON.parse(event.data);
 
         console.log("WebSocket message received:", message);
-
         if (message.type === "MATCH_COMPLETE") {
           if (String(message.data.matchId) === MATCH_ID) {
             setMatchResult(message.data.result);
           }
           return;
         }
-
         if (
           message.type === "BALL_UPDATE" ||
           message.type === "BALL_REPLAY"
         ) {
           const ball = message.data;
-          if (message.type === "BALL_UPDATE") {
-              setLatestBall(ball);
-          }
           if (String(ball.matchId) !== MATCH_ID) {
             return;
           }
-
+          if (message.type === "BALL_UPDATE") {
+              setLatestBall(ball);
+          }
           if (ball.sequenceNumber <= lastSequenceNumber.current) {
             return;
           }

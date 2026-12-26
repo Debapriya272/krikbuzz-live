@@ -3,6 +3,13 @@ const jwt = require("jsonwebtoken");
 const protect = (req, res, next) => {
 
     try {
+        if (!process.env.JWT_SECRET) {
+            console.error("JWT_SECRET is not configured");
+
+            return res.status(500).json({
+                message: "Authentication service is not configured"
+            });
+        }
         // 1. Get token from request headers
         const authHeader = req.headers.authorization;
 

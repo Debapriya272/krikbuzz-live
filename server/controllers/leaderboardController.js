@@ -11,7 +11,8 @@ const getLeaderboard = async (req, res) => {
             },
             {
                 $sort: {
-                    totalPoints: -1
+                    totalPoints: -1,
+                    _id: 1
                 }
             },
             {

@@ -7,10 +7,14 @@ const sendMessage = async (req, res) => {
     try {
         const { message } = req.body;
 
-        if (!message || !message.trim()) {
-            return res.status(400).json({
-                message: "Message cannot be empty"
-            });
+        if (
+           typeof message !== "string" ||
+           !message.trim() ||
+           message.trim().length > 500
+        ) {
+           return res.status(400).json({
+               message: "Message must be between 1 and 500 characters"
+           });
         }
         // Check message using AI moderation
         const moderationResult = await moderateChatMessage(message);
@@ -38,20 +42,21 @@ const sendMessage = async (req, res) => {
             message: "Chat message sent successfully",
             data: newMessage
         });
+        } catch (error) {
+            console.error("Send message error:", error.message);
 
-    } catch (error) {
-          if (error.name === "ValidationError") {
-              return res.status(400).json({
-                  message: "Invalid chat message",
-                  error: error.message
-              });
-           }
-        return res.status(500).json({
-            message: "Server error",
-            error: error.message
-        });
-    }
-};
+            if (error.name === "ValidationError") {
+               return res.status(400).json({
+                   message: "Invalid chat message",
+                   error: error.message
+                });
+            }
+
+            return res.status(503).json({
+                message: "Chat moderation service is temporarily unavailable. Please try again later."
+            });
+        }
+    };
 
 // Get chat history
 const getMessages = async (req, res) => {
