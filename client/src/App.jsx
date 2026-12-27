@@ -8,7 +8,7 @@ import MyPredictions from "./components/MyPredictions";
 import Chat from "./components/Chat";
 import AskMatch from "./components/AskMatch";
 function App() {
-const MATCH_ID = "6b2fe358bfa4b1d65ee50115";
+const MATCH_ID = "6b30fdf1ef5a939bbcc82832";
 const [isLoggedIn, setIsLoggedIn] = useState(
     Boolean(localStorage.getItem("token"))
 );
@@ -197,17 +197,25 @@ const lastSequenceNumber = useRef(0);
           <h3>{matchResult}</h3>
         </div>
       )}
-        <Prediction
-            matchId={MATCH_ID}
-            team1="India"
-            team2="Australia"
-        />
-        <MyPredictions />
-        <Leaderboard />
-        <Chat />
-        <AICommentary latestBall={latestBall} />
-        <AskMatch matchId={MATCH_ID} />
-        </>
+      {!matchResult && (
+          <Prediction
+              matchId={MATCH_ID}
+              team1="India"
+              team2="Australia"
+              currentInnings={currentInnings}
+              nextOver={
+                  Math.floor(score.legalBalls / 6) +
+                  (score.legalBalls % 6 === 0 ? 1 : 2)
+              }
+          />
+      )}
+
+      <MyPredictions />
+      <Leaderboard />
+      <Chat />
+      <AICommentary latestBall={latestBall} />
+      <AskMatch matchId={MATCH_ID} />
+      </>
       )}
       </div>
     );

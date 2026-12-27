@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
 const Match = require("../models/Match");
+const Ball = require("../models/Ball");
 const {
     startSimulator,
     stopSimulator
@@ -112,4 +113,45 @@ const stopBallSimulator = (req, res) => {
         message: "Ball simulator stopped successfully"
     });
 };
-module.exports = { createMatch, startMatch, runBallSimulator, stopBallSimulator };
+// Get ball history after a specific sequence number
+const getMatchBalls = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const since = Number(req.query.since || 0);
+
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({
+                message: "Invalid match ID"
+            });
+        }
+
+        if (!Number.isSafeInteger(since) || since < 0) {
+            return res.status(400).json({
+                message: "Invalid sequence number"
+            });
+        }
+
+        const match = await Match.findById(id);
+
+        if (!match) {
+            return res.status(404).json({
+                message: "Match not found"
+            });
+        }
+
+        const balls = await Ball.find({
+            matchId: id,
+            sequenceNumber: { $gt: since }
+        }).sort({ sequenceNumber: 1 });
+
+        return res.status(200).json({ balls });
+
+    } catch (error) {
+        console.error("Get match balls error:", error);
+
+        return res.status(500).json({
+            message: "Failed to retrieve match balls"
+        });
+    }
+};
+module.exports = { createMatch, startMatch, runBallSimulator, stopBallSimulator, getMatchBalls };

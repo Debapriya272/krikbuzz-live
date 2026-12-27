@@ -6,7 +6,7 @@ const authRoutes = require("./routes/authRoutes");
 const matchRoutes = require("./routes/matchRoutes");
 const predictionRoutes = require("./routes/predictionRoutes");
 const leaderboardRoutes = require("./routes/leaderboardRoutes");
-const { evaluatePredictions } = require("./controllers/predictionController");
+const { evaluatePredictions, evaluateOverPredictions } = require("./controllers/predictionController");
 const express = require("express");
 const cors = require("cors");
 const connectDB = require("./config/db");
@@ -27,6 +27,7 @@ app.use("/api/ai", aiRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/ask-match", askMatchRoutes);
 app.use("/api/matches", matchRoutes);
+app.use("/api/matches", predictionRoutes);
 app.use("/api/predictions", predictionRoutes);
 app.use("/api/leaderboard", leaderboardRoutes);
 const chatRoutes = require("./routes/chatRoutes");
@@ -65,11 +66,31 @@ const startServer = async () => {
                 }
             });
         };
-        ballEvents.on("ballCreated", (ball) => {
+        ballEvents.on("ballCreated", async (ball) => {
+            // Broadcast ball update to connected clients
             broadcastMessage({
                 type: "BALL_UPDATE",
                 data: ball
             });
+            // Evaluate over predictions
+            try {
+                const evaluated = await evaluateOverPredictions(
+                    ball.matchId,
+                    ball.innings,
+                    ball.overNumber
+                );
+
+                if (evaluated > 0) {
+                    console.log(
+                        `Over ${ball.overNumber}: ${evaluated} predictions evaluated`
+                    );
+                }
+            } catch (error) {
+                console.error(
+                   "Over prediction evaluation error:",
+                    error.message
+                );
+            }
         });
         // Broadcast new chat messages
         ballEvents.on("chatMessage", (message) => {
